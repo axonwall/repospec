@@ -197,31 +197,73 @@ export interface SynthesizeOptions {
   tier?: EluvixTier;
   eluvixUrl?: string;
   eluvixApiKey?: string;
+  baseUrl?: string;
+  model?: string;
+  apiKey?: string;
   scrubBeforeCloud?: boolean;
   useMemory?: boolean;
   dryRun?: boolean;
   fetchImpl?: typeof globalThis.fetch;
 }
 
+function resolveOpenAiCompatibleConfig(options: SynthesizeOptions): {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+} | null {
+  const explicitBase =
+    options.baseUrl?.trim() ||
+    process.env.OPENAI_BASE_URL?.trim() ||
+    process.env.LLM_BASE_URL?.trim() ||
+    process.env.VLLM_BASE_URL?.trim() ||
+    (process.env.OLLAMA_HOST?.trim() ? `${process.env.OLLAMA_HOST.trim().replace(/\/$/, '')}/v1` : '');
+
+  if (explicitBase) {
+    return {
+      baseUrl: explicitBase.replace(/\/$/, ''),
+      apiKey: options.apiKey?.trim() || process.env.OPENAI_API_KEY?.trim() || '',
+      model: options.model?.trim() || process.env.OPENAI_MODEL?.trim() || 'llama3.2',
+    };
+  }
+
+  const keyPresets: Array<[string | undefined, string, string]> = [
+    [options.apiKey || process.env.OPENAI_API_KEY, 'https://api.openai.com/v1', 'gpt-4o-mini'],
+    [process.env.OPENROUTER_API_KEY, 'https://openrouter.ai/api/v1', 'anthropic/claude-3.5-sonnet'],
+    [process.env.DEEPSEEK_API_KEY, 'https://api.deepseek.com/v1', 'deepseek-chat'],
+    [process.env.GROQ_API_KEY, 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile'],
+    [process.env.MISTRAL_API_KEY, 'https://api.mistral.ai/v1', 'mistral-large-latest'],
+  ];
+
+  for (const [key, defaultBase, defaultModel] of keyPresets) {
+    if (key && key.trim()) {
+      return {
+        baseUrl: defaultBase,
+        apiKey: key.trim(),
+        model: options.model?.trim() || process.env.OPENAI_MODEL?.trim() || defaultModel,
+      };
+    }
+  }
+  return null;
+}
+
 async function callDirectChatProvider(
   provider: 'openai' | 'anthropic' | 'gemini',
   system: string,
   prompt: string,
-  fetchFn: typeof globalThis.fetch
+  fetchFn: typeof globalThis.fetch,
+  options: SynthesizeOptions = {}
 ): Promise<string | null> {
   if (provider === 'openai') {
-    const apiKey = process.env.OPENAI_API_KEY?.trim();
-    const baseUrl = (process.env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/$/, '');
-    if (!apiKey && baseUrl === 'https://api.openai.com/v1') return null;
-    const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
-    const res = await fetchFn(`${baseUrl}/chat/completions`, {
+    const resolved = resolveOpenAiCompatibleConfig(options);
+    if (!resolved) return null;
+    const res = await fetchFn(`${resolved.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
+        ...(resolved.apiKey ? { authorization: `Bearer ${resolved.apiKey}` } : {}),
       },
       body: JSON.stringify({
-        model,
+        model: resolved.model,
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: prompt },
@@ -236,9 +278,9 @@ async function callDirectChatProvider(
   }
 
   if (provider === 'anthropic') {
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+    const apiKey = options.apiKey?.trim() || process.env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) return null;
-    const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-sonnet-latest';
+    const model = options.model?.trim() || process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-sonnet-latest';
     const res = await fetchFn('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -505,7 +547,8 @@ export async function synthesizeSpecsFromCodebase(
           candidate,
           analysis.sharedRepoContextPrefix,
           prompt,
-          fetchFn
+          fetchFn,
+          options
         );
         if (text && text.split(/\s+/).length >= 80) {
           specMd = text;

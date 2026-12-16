@@ -183,6 +183,9 @@ export interface ExtractCommandOptions {
   provider: SynthesisProvider;
   tier: EluvixTier;
   eluvixUrl?: string;
+  baseUrl?: string;
+  model?: string;
+  apiKey?: string;
   scrub: boolean;
   memory: boolean;
   dryRun: boolean;
@@ -199,6 +202,9 @@ export async function handleExtractCommand(opts: ExtractCommandOptions): Promise
     provider: opts.provider,
     tier: opts.tier,
     eluvixUrl: opts.eluvixUrl,
+    baseUrl: opts.baseUrl,
+    model: opts.model,
+    apiKey: opts.apiKey,
     scrubBeforeCloud: opts.scrub,
     useMemory: opts.memory,
     dryRun: opts.dryRun,

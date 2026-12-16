@@ -16,7 +16,7 @@ export default function DocsPage() {
               ['#tamper-shield', 'Tamper Lock & Verify'],
               ['#speckit', 'Spec Kit Workflow'],
               ['#eluvix', 'Eluvix Switchyard'],
-              ['#vigil', 'Vigil SOC Grader'],
+              ['#vigil', 'Spec Readiness Grader'],
               ['#cli', 'CLI & Env Reference'],
             ].map(([href, label]) => (
               <a
@@ -140,7 +140,7 @@ repospec mode code --commit -m "spec: add 002-auth contract"
           </section>
 
           <section id="eluvix" className="space-y-4">
-            <h2 className="text-2xl font-bold text-white">5. Eluvix Switchyard Integration</h2>
+            <h2 className="text-2xl font-bold text-white">5. Eluvix, OpenAI-Compatible &amp; Direct Providers</h2>
             <p>
               <code className="text-emerald-300">repospec extract</code> auto-discovers a local
               Eluvix gateway (<code className="text-slate-200">http://127.0.0.1:3588</code> or
@@ -150,13 +150,17 @@ repospec mode code --commit -m "spec: add 002-auth contract"
               <code className="text-slate-200">ELUVIX_HOPS &lt; 2</code> loop guards, runs{' '}
               <code className="text-slate-200">eluvix_explain_route</code> dry-runs, and scrubs
               prompts via <code className="text-slate-200">eluvix_privacy_scrub</code> before cloud
-              egress. If Eluvix is offline, <code className="text-emerald-300">--provider auto</code>{' '}
-              falls back cleanly to deterministic static synthesis.
+              egress. You can also target any OpenAI-compatible endpoint (Ollama, vLLM, LM Studio)
+              via <code className="text-slate-200">OPENAI_BASE_URL</code> or{' '}
+              <code className="text-slate-200">--base-url</code>, or use direct API keys for
+              OpenAI, Anthropic, and Gemini. If no AI endpoint is reachable,{' '}
+              <code className="text-emerald-300">--provider auto</code> falls back cleanly to
+              deterministic static synthesis.
             </p>
           </section>
 
           <section id="vigil" className="space-y-4">
-            <h2 className="text-2xl font-bold text-white">6. Vigil SOC Spec Grader &amp; Erosion</h2>
+            <h2 className="text-2xl font-bold text-white">6. Spec Readiness Grader &amp; Erosion</h2>
             <p>
               Inspired by{' '}
               <a
@@ -165,7 +169,7 @@ repospec mode code --commit -m "spec: add 002-auth contract"
                 rel="noopener noreferrer"
                 className="text-emerald-300 underline"
               >
-                Vigil SOC&apos;s SlopCodeBench research
+                Vigil SOC&apos;s blog post on great specs
               </a>
               , <code className="text-emerald-300">repospec lint</code> enforces 150–1,500-word
               spec density, at least 2 concrete Worked Input/Output Examples, Edge &amp; Error Cases,

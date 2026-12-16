@@ -114,7 +114,7 @@ export default function HomePage() {
       {/* Topologies & Core Pillars */}
       <section id="topologies" className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-2xl font-bold text-white sm:text-3xl">
-          Built for Submodules, <code className="text-cyan-300">gitkb/meta</code>, Spec Kit &amp; Vigil SOC
+          Built for Submodules, <code className="text-cyan-300">gitkb/meta</code>, and Spec Kit
         </h2>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -152,11 +152,20 @@ export default function HomePage() {
 
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <div className="text-xs font-mono text-amber-300">04 / QUALITY</div>
-            <h3 className="mt-2 font-semibold text-white">Vigil SOC Grader</h3>
+            <h3 className="mt-2 font-semibold text-white">Spec Readiness Grader</h3>
             <p className="mt-2 text-sm text-slate-400">
-              Scores 150–1,500-word density, worked I/O examples, zero{' '}
-              <code className="text-slate-200">TBD</code> markers, and SlopCodeBench codebase
-              erosion (<code className="text-slate-200">erosionScore &lt;= 0.55</code>).
+              Inspired by{' '}
+              <a
+                href="https://vigilsoc.org/blog/2026/11/10/great-specs-no-code-review/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber-300 hover:underline"
+              >
+                Vigil SOC&apos;s blog post
+              </a>
+              : scores 150–1,500-word density, worked I/O examples, zero{' '}
+              <code className="text-slate-200">TBD</code> markers, and codebase erosion (
+              <code className="text-slate-200">erosionScore &lt;= 0.55</code>).
             </p>
           </div>
         </div>
@@ -177,8 +186,11 @@ export default function HomePage() {
                 Rather than sending an entire repository to a single expensive frontier model,{' '}
                 <code className="text-emerald-300">repospec extract</code> runs a fast static
                 analyzer first, then dispatches each synthesis subtask through Eluvix Switchyard
-                with <code className="text-cyan-300">\$0.00</code> route dry-runs, KV-cache prefix
-                pinning, and PrivacyGuard DLP scrubbing.
+                with <code className="text-cyan-300">$0.00</code> route dry-runs, KV-cache prefix
+                pinning, and PrivacyGuard DLP scrubbing—or connects directly to any{' '}
+                <strong className="text-white">OpenAI-compatible endpoint</strong> (Ollama, vLLM,
+                LM Studio) or <strong className="text-white">direct provider APIs</strong> (OpenAI,
+                Anthropic, Gemini).
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link

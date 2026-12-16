@@ -64,6 +64,9 @@ function registerExtractCommand(program: Command): void {
     .option('--provider <provider>', 'Synthesis provider: auto|eluvix|openai|anthropic|gemini|static', 'auto')
     .option('--tier <tier>', 'Eluvix tier override', 'auto')
     .option('--eluvix-url <url>', 'Eluvix gateway URL')
+    .option('--base-url <url>', 'OpenAI-compatible endpoint URL (Ollama, vLLM, LM Studio, etc.)')
+    .option('--model <model>', 'Model name override for direct/OpenAI-compatible providers')
+    .option('--api-key <key>', 'API key override for direct/OpenAI-compatible providers')
     .option('--no-scrub', 'Disable PrivacyGuard scrubbing before cloud egress')
     .option('--memory', 'Query and store T5-gated Eluvix sovereign memories', false)
     .option('--dry-run', 'Perform $0.00 Eluvix route explanation without calling LLMs', false)
@@ -76,6 +79,9 @@ function registerExtractCommand(program: Command): void {
         provider: opts.provider as SynthesisProvider,
         tier: opts.tier as EluvixTier,
         eluvixUrl: opts.eluvixUrl,
+        baseUrl: opts.baseUrl,
+        model: opts.model,
+        apiKey: opts.apiKey,
         scrub: Boolean(opts.scrub),
         memory: Boolean(opts.memory),
         dryRun: Boolean(opts.dryRun),
