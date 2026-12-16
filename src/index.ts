@@ -1,0 +1,11 @@
+export * from './types.js';
+export * from './utils/exec.js';
+export * from './utils/fs.js';
+export * from './topology/manager.js';
+export * from './speckit/integration.js';
+export * from './guard/lock.js';
+export * from './analyzer/codebase.js';
+export * from './analyzer/spec-grader.js';
+export * from './ai/eluvix.js';
+export * from './ai/synthesizer.js';
+export { createProgram, runCli } from './cli.js';
