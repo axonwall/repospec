@@ -9,7 +9,8 @@ Run these commands after any change and before committing:
 ```bash
 pnpm run build
 pnpm test
-node dist/cli.js lint SPEC.md --check-erosion src --strict
+pnpm run docs:build
+node packages/repospec/dist/cli.js lint SPEC.md --check-erosion packages/repospec/src --strict
 ```
 
 ## Architectural & Security Invariants

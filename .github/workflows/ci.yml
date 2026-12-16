@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.9.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build CLI & library (packages/repospec)
+        run: pnpm run build
+
+      - name: Run Vitest suite
+        run: pnpm test
+
+      - name: Lint self-hosted SPEC.md & codebase erosion
+        run: pnpm run lint:spec
+
+      - name: Build static Next.js site (apps/githubio)
+        run: pnpm run docs:build
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: 1

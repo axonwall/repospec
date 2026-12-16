@@ -89,7 +89,7 @@ describe('CLI End-to-End & RepoSpec Self-Hosting Dogfood', () => {
   });
 
   it('self-hosts RepoSpec SPEC.md at Grade A (slopCodeReady) with low src/ erosion', async () => {
-    const repoRoot = path.resolve(import.meta.dirname, '..', '..');
+    const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..');
     const specContent = fs.readFileSync(path.join(repoRoot, 'SPEC.md'), 'utf8');
     const report = gradeSpecDocument(specContent, 'SPEC.md');
 
@@ -98,7 +98,7 @@ describe('CLI End-to-End & RepoSpec Self-Hosting Dogfood', () => {
     expect(report.workedExamplesCount).toBeGreaterThanOrEqual(3);
     expect(report.ambiguityMarkers).toEqual([]);
 
-    const analysis = await analyzeCodebase(path.join(repoRoot, 'src'));
+    const analysis = await analyzeCodebase(path.join(repoRoot, 'packages', 'repospec', 'src'));
     expect(analysis.erosion.erosionScore).toBeLessThan(0.55);
   });
 });
