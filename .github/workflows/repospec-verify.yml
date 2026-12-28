@@ -1,0 +1,33 @@
+name: RepoSpec Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-specs:
+    runs-on: ubuntu-latest
+    steps:
+      # Self-hosted check: build axonwall/repospec directly without checking it out twice.
+      - name: Checkout axonwall/repospec (SHA-256 repo)
+        uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.9.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.24.0"
+
+      - name: Build and lint SPEC.md (strict)
+        run: |
+          pnpm install --frozen-lockfile && pnpm run build && node packages/repospec/dist/cli.js lint SPEC.md --strict
